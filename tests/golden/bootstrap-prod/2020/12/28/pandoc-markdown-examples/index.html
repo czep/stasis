@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Pandoc Markdown examples | Stasis</title>
+  <meta name="author" content="Namely McNameworthy">
+  <meta name="description" content="A quick cheatsheet of Markdown examples, using the Markdown processing.">
+
+  <link rel="stylesheet" href="/css/main.css">
+
+  <link rel="canonical" href="https://example.com/2020/12/28/pandoc-markdown-examples/">
+  <link rel="alternate" type="application/rss+xml" title="Stasis" href="https://example.com/feed.xml" />
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+  <meta name="theme-color" content="#ffffff">
+
+  <link rel="icon" href="/icons/icon-48x48.png" />
+  <link rel="apple-touch-icon" sizes="48x48" href="/icons/icon-48x48.png" />
+  <link rel="apple-touch-icon" sizes="72x72" href="/icons/icon-72x72.png" />
+  <link rel="apple-touch-icon" sizes="96x96" href="/icons/icon-96x96.png" />
+  <link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144x144.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="256x256" href="/icons/icon-256x256.png" />
+  <link rel="apple-touch-icon" sizes="384x384" href="/icons/icon-384x384.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="/icons/icon-512x512.png" />
+
+  <meta property="og:title" content="Pandoc Markdown examples | Stasis" />
+  <meta property="og:description" content="A quick cheatsheet of Markdown examples, using the Markdown processing." />
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="example.com">
+  <meta property="og:url" content="https://example.com/2020/12/28/pandoc-markdown-examples/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:creator" content="@example">
+  <meta name="twitter:title" content="Pandoc Markdown examples | Stasis">
+  <meta name="twitter:description" content="A quick cheatsheet of Markdown examples, using the Markdown processing.">
+
+  <meta name="robots" content="index, follow" />
+
+</head>
+<body>
+  <div class="container">
+    <header class="site-header"><h1>
+  <a class="site-title" href="https://example.com/">Stasis</a>
+</h1>
+<p class="site-description">
+  A simple static site generator with deployment to S3/Cloudfront
+</p>
+</header>
+    <article class="content">
+
+<div class="post-header">
+  <h1 class="post-title">Pandoc Markdown examples</h1>
+  <p class="post-meta">
+    <span class="post-date">28 Dec 2020</span>
+    • <a class="post-author" href="https://example.com/about/">author</a>
+ •
+<span class="category"><a href="https://example.com/topics/pandoc/">Pandoc</a></span>,<span class="category"><a href="https://example.com/topics/markdown/">Markdown</a></span>    • <span class="meta-item">445 words</span>
+  </p>
+</div>
+
+<div class="post-content">
+<p>Pandoc is a wonderful document conversion tool. I think it is the
+best Markdown processor available. Here are some examples of what it can
+do. Conveniently, this page can also serve as a handy cheat-sheet for
+all those times you just can’t remember the exact syntax to get Markdown
+to do what you want it to do. For complete details, see the <a
+href="https://pandoc.org/MANUAL.html#pandocs-markdown">user
+guide</a>.</p>
+<p>Pandoc Markdown syntax can be modified by activating different
+extensions. If you want to enable or disable certain extensions for your
+site, change the <code>PANDOC_ARGS</code> option in
+<code>stasis_config.py</code>.</p>
+<h1 id="headings">Headings</h1>
+<pre><code># Heading 1
+## Heading 2
+### Heading 3
+#### Heading 4
+##### Heading 5
+###### Heading 6</code></pre>
+<h1 id="heading-1">Heading 1</h1>
+<h2 id="heading-2">Heading 2</h2>
+<h3 id="heading-3">Heading 3</h3>
+<h4 id="heading-4">Heading 4</h4>
+<h5 id="heading-5">Heading 5</h5>
+<h6 id="heading-6">Heading 6</h6>
+<h1 id="block-quotes">Block quotes</h1>
+<pre><code>&gt; This is a block quote. This
+&gt; paragraph has two lines.
+&gt;
+&gt; 1. This is a list inside a block quote.
+&gt; 2. Second item.</code></pre>
+<blockquote>
+<p>This is a block quote. This paragraph has two lines.</p>
+<ol type="1">
+<li>This is a list inside a block quote.</li>
+<li>Second item.</li>
+</ol>
+</blockquote>
+<h1 id="code-blocks">Code blocks</h1>
+<h2 id="inline-code-blocks">Inline code blocks</h2>
+<pre><code>It is possible to apply syntax highlighting to inline code, as in `if not self.has_name: print(&quot;Hi!&quot;)`{.python} and this will look nice.</code></pre>
+<p>It is possible to apply syntax highlighting to inline code, as in
+<code
+class="sourceCode python"><span class="cf">if</span> <span class="kw">not</span> <span class="va">self</span>.has_name: <span class="bu">print</span>(<span class="st">&quot;Hi!&quot;</span>)</code>
+and this will look nice.</p>
+<h2 id="fenced-code-blocks">Fenced code blocks</h2>
+<pre><code>```python
+def md5(file):
+    md5hash = hashlib.md5()
+    with open(file, &quot;rb&quot;) as f:
+        for chunk in iter(lambda: f.read(4096), b&quot;&quot;):
+            md5hash.update(chunk)
+    return md5hash.hexdigest()
+```python</code></pre>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> md5(<span class="bu">file</span>):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    md5hash <span class="op">=</span> hashlib.md5()</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(<span class="bu">file</span>, <span class="st">&quot;rb&quot;</span>) <span class="im">as</span> f:</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> chunk <span class="kw">in</span> <span class="bu">iter</span>(<span class="kw">lambda</span>: f.read(<span class="dv">4096</span>), <span class="st">b&quot;&quot;</span>):</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            md5hash.update(chunk)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> md5hash.hexdigest()</span></code></pre></div>
+<h1 id="unordered-lists">Unordered lists</h1>
+<pre><code>* one
+* two
+* three</code></pre>
+<ul>
+<li>one</li>
+<li>two</li>
+<li>three</li>
+</ul>
+<h2 id="nested-unordered-lists">Nested unordered lists</h2>
+<pre><code>* fruits
+  + apples
+    - macintosh
+    - red delicious
+  + pears
+  + peaches
+* vegetables
+  + broccoli
+  + chard</code></pre>
+<ul>
+<li>fruits
+<ul>
+<li>apples
+<ul>
+<li>macintosh</li>
+<li>red delicious</li>
+</ul></li>
+<li>pears</li>
+<li>peaches</li>
+</ul></li>
+<li>vegetables
+<ul>
+<li>broccoli</li>
+<li>chard</li>
+</ul></li>
+</ul>
+<h1 id="ordered-lists">Ordered lists</h1>
+<pre><code>1.  one
+2.  two
+3.  three</code></pre>
+<ol type="1">
+<li>one</li>
+<li>two</li>
+<li>three</li>
+</ol>
+<h1 id="horizontal-rules">Horizontal rules</h1>
+<pre><code>---</code></pre>
+<hr />
+<h1 id="tables">Tables</h1>
+<pre><code>  Right     Left     Center     Default
+-------     ------ ----------   -------
+     12     12        12            12
+    123     123       123          123
+      1     1          1             1
+
+Table:  Demonstration of simple table syntax.</code></pre>
+<table>
+<caption>Demonstration of simple table syntax.</caption>
+<thead>
+<tr>
+<th style="text-align: right;">Right</th>
+<th style="text-align: left;">Left</th>
+<th style="text-align: center;">Center</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: left;">12</td>
+<td style="text-align: center;">12</td>
+<td>12</td>
+</tr>
+<tr>
+<td style="text-align: right;">123</td>
+<td style="text-align: left;">123</td>
+<td style="text-align: center;">123</td>
+<td>123</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: center;">1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h1 id="inline-formatting">Inline formatting</h1>
+<pre><code>This text is _emphasized with underscores_, and this
+is *emphasized with asterisks*.</code></pre>
+<p>This text is <em>emphasized with underscores</em>, and this is
+<em>emphasized with asterisks</em>.</p>
+<pre><code>This is **strong emphasis** and __with underscores__.</code></pre>
+<p>This is <strong>strong emphasis</strong> and <strong>with
+underscores</strong>.</p>
+<pre><code>This ~~is deleted text.~~</code></pre>
+<p>This <del>is deleted text.</del></p>
+<h1 id="superscripts-and-subscripts">Superscripts and subscripts</h1>
+<pre><code>H~2~O is a liquid.  2^10^ is 1024.</code></pre>
+<p>H<sub>2</sub>O is a liquid. 2<sup>10</sup> is 1024.</p>
+
+</div>
+
+<nav>
+  <ul>
+    <li>
+        <a href="https://example.com/2020/12/26/first-post/">← Sample post</a>
+    </li>
+    <li>
+    </li>
+  </ul>
+</nav>
+
+    </article>
+    <nav class="site-nav"><div id="links">
+  <h2>Links</h2>
+  <ul>
+      <li><a href="https://example.com/">Home</a></li>
+      <li><a href="https://example.com/about/">About</a></li>
+      <li><a href="https://example.comhttps://en.wikipedia.org/wiki/Main_Page">Wikipedia</a></li>
+      <li><a href="https://example.com/feed.xml">RSS Feed</a></li>
+      <li><a href="https://example.com/readme/">README</a></li>
+  </ul>
+</div>
+
+<div id="topic_list">
+  <h2>Topics</h2>
+  <ul>
+      <li><a href="https://example.com/topics/stasis/">Stasis (1)</a></li>
+      <li><a href="https://example.com/topics/pandoc/">Pandoc (1)</a></li>
+      <li><a href="https://example.com/topics/markdown/">Markdown (1)</a></li>
+  </ul>
+</div>
+
+<div id="recent_entries">
+  <h2>Recent Entries</h2>
+  <ul>
+      <li><a href="https://example.com/2020/12/28/pandoc-markdown-examples/">Pandoc Markdown examples</a></li>
+      <li><a href="https://example.com/2020/12/26/first-post/">Sample post</a></li>
+  </ul>
+</div>
+</nav>
+    <footer class="site-footer"><h1>
+  <a class="site-title" href="https://example.com/">- _ -</a>
+</h1>
+<p class="site-description">
+  Los footer
+</p>
+</footer>
+  </div>
+</body>
+</html>

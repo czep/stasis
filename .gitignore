@@ -4,6 +4,7 @@
 .venv*
 .junk
 _dev
+.vscode/
 
 ### python
 *.py[cod]
@@ -66,3 +67,8 @@ ehthumbs.db
 Thumbs.db
 .AppleDouble
 .LSOverride
+
+### tool caches
+.pytest_cache
+.ruff_cache
+.stasis
