@@ -28,21 +28,14 @@ For more detail and background, please see my blog post about [why I wrote Stasi
 
 First, [install Pandoc](https://pandoc.org/installing.html) following the documentation for your system.
 
-To install the latest distribution of Stasis from PyPI, install using pip.  The install will create a console script called `stasis`, so I recommend doing this within a virtual environment.
+Stasis requires Python 3.10 or later. Install it from PyPI into a virtual environment, or as a standalone tool with [uv](https://docs.astral.sh/uv/) or pipx. Each of these creates a console script called `stasis`:
 
-    pip install stasis-ssg
-
-Alternatively, for the latest source code, clone this repository first and then install the package from a local working directory, for example:
-
-    mkdir stasis-devel && cd $_
-    mkdir .venv
-    python3 -m venv .venv/stasis
-    source .venv/stasis/bin/activate
-
-    git clone https://github.com/czep/stasis.git .
-    pip install -e .
+    uv tool install stasis-ssg      # or: pipx install stasis-ssg
+    pip install stasis-ssg          # inside an activated virtual environment
 
 Run `stasis -v` to verify that the install worked.
+
+To work on Stasis itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Use
 
@@ -57,6 +50,7 @@ The `init` command will create a basic starter site in the current directory.  T
     ├── drafts              # optional drafts folder
     ├── pages               # static pages
     ├── posts               # markdown posts
+    ├── .stasis             # build cache (created by `stasis build`, safe to delete)
     ├── stasis_config.py    # configuration options
     ├── static              # files to be copied directly to _pub
     └── templates           # Jinja2 templates
@@ -86,9 +80,13 @@ To build the site with drafts enabled, run:
 
     stasis build --drafts
 
+Every build re-renders all pages, so changes to templates, the sidebar, or prev/next links always show up. The expensive Pandoc conversion is cached in `.stasis/cache.sqlite`, so only new or edited posts are converted again, and only files whose contents changed are rewritten. Files in `_pub` that the build did not produce (for example a post you deleted) are removed. To keep hand-placed files in `_pub`, list them in `KEEP_FILES`, though files you want published are better kept in `static`.
+
+Commands can be run from any subdirectory of the site; Stasis looks for `stasis_config.py` in the current directory and its parents.
+
 ### clean
 
-At any point if you want to do a fresh rebuild, run `stasis clean`. This will delete everything in `_pub` as well as the cached posts in `post_store.db`.
+At any point if you want to do a fresh rebuild, run `stasis clean`. This will delete everything in `_pub` as well as the build cache in `.stasis` (and the `post_store.db` file used by Stasis 0.1.x).
 
 ### serve
 
@@ -104,9 +102,11 @@ The first time you try to deploy, please do so with the `--dry-run` argument to 
 2. Modified files to upload to S3
 3. Old files to delete from S3
 
-Examine the list before running without the dry-run option.  In `stasis_config.py`, there are two pattern lists that can help control what is and is not deployed: `IGNORE_ON_SERVER` specifies patterns that will not be added, modified, or deleted.  Use this for any legacy content that you want to manage manually.  `EXCLUDE_FROM_UPLOAD` specifies patterns that will not be uploaded to S3 from your local filesystem.
+Examine the list before running without the dry-run option.  In `stasis_config.py`, there are two pattern lists that can help control what is and is not deployed: `IGNORE_ON_SERVER` specifies patterns that are protected on S3: a matching file is uploaded if it does not exist on S3 yet, but an existing one is never modified or deleted.  Use this for any legacy content that you want to manage manually.  `EXCLUDE_FROM_UPLOAD` specifies patterns that will not be uploaded to S3 from your local filesystem.
 
-By default, stasis will compress most text files before uploading.  This can be toggled with the `S3_USE_GZIP` config option.  If True, for all files that meet the gzip criteria, a copy will be created with an extension of ".upload".  This is simply a gzipped copy of the original file and is only used during the deployment process.  However, you must keep the pattern `"*.upload"` in `EXCLUDE_FROM_UPLOAD` to prevent these files from also being uploaded.
+Always build with `--target=prod` and without `--drafts` before deploying.  An empty or wrong `_pub` will cause every unprotected file on S3 to be deleted, so it is strongly recommended to enable [versioning](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html) on your bucket, which makes any deleted or overwritten file recoverable.
+
+By default, stasis will compress most text files before uploading.  This can be toggled with the `S3_USE_GZIP` config option.  If True, for all files that meet the gzip criteria, a copy will be created with an extension of ".upload".  This is simply a gzipped copy of the original file and is only used during the deployment process.  However, you must keep the pattern `"*.upload"` in `EXCLUDE_FROM_UPLOAD` to prevent these files from also being uploaded.  The next `stasis build` removes them from `_pub`.
 
 When ready to deploy, pass your cloudfront distribution ID as an environment variable:
 
@@ -117,6 +117,17 @@ After deploying to S3, this will start a root-level wild-card invalidation `'/*'
     stasis deploy
 
 This will deploy to S3 but will not attempt a Cloudfront invalidation.
+
+## Upgrading from 0.1.x
+
+Version 0.2 is compatible with existing sites: the commands, `stasis_config.py` settings, `FN_POST_URL`, front matter, and template variables are unchanged.  After upgrading:
+
+* Add `.stasis` to your `.gitignore`.  The old `post_store.db` is no longer used and can be deleted (or run `stasis clean`).
+* Leftover `*.upload` files and any other files in `_pub` that the build does not produce are removed on the next build.
+* Your RSS feed starts working correctly: `site.url` (an alias for `absolute_url`), `post.excerpt` (an alias for `post.excerpt_html`), and `site.timestamp` (now printed in RFC 822 format) were missing or malformed in 0.1.x.
+* In prod builds, only root-relative links (`/about/`) get the site url prepended.  0.1.x also prefixed anchors, `mailto:` and relative links, which broke them.
+
+See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
 
 

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Readme | Stasis</title>
+  <meta name="author" content="Namely McNameworthy">
+  <meta name="description" content="A simple static site generator with deployment to S3/Cloudfront">
+
+  <link rel="stylesheet" href="/css/main.css">
+
+  <link rel="canonical" href="https://example.com/readme/">
+  <link rel="alternate" type="application/rss+xml" title="Stasis" href="https://example.com/feed.xml" />
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+  <meta name="theme-color" content="#ffffff">
+
+  <link rel="icon" href="/icons/icon-48x48.png" />
+  <link rel="apple-touch-icon" sizes="48x48" href="/icons/icon-48x48.png" />
+  <link rel="apple-touch-icon" sizes="72x72" href="/icons/icon-72x72.png" />
+  <link rel="apple-touch-icon" sizes="96x96" href="/icons/icon-96x96.png" />
+  <link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144x144.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="256x256" href="/icons/icon-256x256.png" />
+  <link rel="apple-touch-icon" sizes="384x384" href="/icons/icon-384x384.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="/icons/icon-512x512.png" />
+
+  <meta property="og:title" content="Readme | Stasis" />
+  <meta property="og:description" content="A simple static site generator with deployment to S3/Cloudfront" />
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="example.com">
+  <meta property="og:url" content="https://example.com/readme/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:creator" content="@example">
+  <meta name="twitter:title" content="Readme | Stasis">
+  <meta name="twitter:description" content="A simple static site generator with deployment to S3/Cloudfront">
+
+  <meta name="robots" content="index, follow" />
+
+</head>
+<body>
+  <div class="container">
+    <header class="site-header"><h1>
+  <a class="site-title" href="https://example.com/">Stasis</a>
+</h1>
+<p class="site-description">
+  A simple static site generator with deployment to S3/Cloudfront
+</p>
+</header>
+    <article class="content">
+
+<div class="post-content">
+  <h1 id="stasis">Stasis</h1>
+<p>A simple static site generator with deployment to S3/Cloudfront.</p>
+<h2 id="features">Features</h2>
+<p>Stasis is a static website generator written in Python, using <a
+href="https://pandoc.org/">Pandoc</a> to convert Markdown documents to
+html rendered with <a
+href="https://jinja.palletsprojects.com/en/2.11.x/">Jinja2</a>
+templates, and optionally deploying to Amazon S3 and Cloudfront.</p>
+<p>Stasis is designed to mimic the workflow offered by Jekyll and is
+mainly targeted at personal blogs. The feature set is quite basic, but
+this also makes the program easy to understand and extend to fit your
+needs.</p>
+<ul>
+<li>Conversion of Markdown posts to html, with Pandoc extensions
+available at your discretion.</li>
+<li>Workflow similar to Jekyll: init, clean, build, serve, deploy.</li>
+<li>Easy to use templates with Jinja2.</li>
+<li>A basic development server for previewing the site locally.</li>
+<li>Index pages with pagination.</li>
+<li>Static or “flat” pages, also written in Markdown and rendered to a
+specified url (eg. about, contact, 404).</li>
+<li>A sidebar with links, recent posts, and topics.</li>
+<li>Topic pages.</li>
+<li>RSS feed generation.</li>
+<li>Deployment to S3 with dry-run, ignore on server, exclude from
+upload, and Cloudfront invalidation.</li>
+<li>Static file pass-through for CSS, Javascript, media, and legacy
+content.</li>
+<li>Purely static html output.</li>
+</ul>
+<p>For more detail and background, please see my blog post about <a
+href="https://czep.net/20/stasis.html">why I wrote Stasis</a>.</p>
+<h2 id="install">Install</h2>
+<p>First, <a href="https://pandoc.org/installing.html">install
+Pandoc</a> following the documentation for your system.</p>
+<p>To install the latest distribution of Stasis from PyPI, install using
+pip. The install will create a console script called
+<code>stasis</code>, so I recommend doing this within a virtual
+environment.</p>
+<pre><code>pip install stasis-ssg</code></pre>
+<p>Alternatively, for the latest source code, clone this repository
+first and then install the package from a local working directory, for
+example:</p>
+<pre><code>mkdir stasis-devel &amp;&amp; cd $_
+mkdir .venv
+python3 -m venv .venv/stasis
+source .venv/stasis/bin/activate
+
+git clone https://github.com/czep/stasis.git .
+pip install -e .</code></pre>
+<p>Run <code>stasis -v</code> to verify that the install worked.</p>
+<h2 id="use">Use</h2>
+<p>After installation, create a new working directory in which to
+develop your site. Make sure this is a new empty directory:</p>
+<pre><code>mkdir ~/mysite &amp;&amp; cd $_
+stasis init</code></pre>
+<p>The <code>init</code> command will create a basic starter site in the
+current directory. The default setup will look like this:</p>
+<pre><code>├── _pub                # target location for building the site and staging for deployment
+├── drafts              # optional drafts folder
+├── pages               # static pages
+├── posts               # markdown posts
+├── stasis_config.py    # configuration options
+├── static              # files to be copied directly to _pub
+└── templates           # Jinja2 templates</code></pre>
+<p>After initializing the site, the next steps are:</p>
+<ul>
+<li>Edit <code>stasis_config.py</code> to customize your site’s metadata
+and other configuration options.</li>
+<li>Edit the templates to get the layout you want.</li>
+<li>Copy your CSS file to <code>static/css/main.css</code>. Add any
+additional static files to the <code>static</code> directory. These will
+be copied to <code>_pub</code> without being processed.</li>
+<li>Add static pages to the <code>pages</code> directory.</li>
+<li>Add posts to the <code>posts</code> directory.</li>
+</ul>
+<p>These commands will help you build and deploy your site:</p>
+<pre><code>stasis build
+stasis clean
+stasis build --target=prod
+stasis serve
+stasis deploy --dry-run
+CLOUDFRONT_ID=EXXXXXXXXXXXXX stasis deploy</code></pre>
+<h3 id="build">build</h3>
+<p>Running <code>stasis build</code> alone or with the development
+target <code>stasis build --target=dev</code> will generate the site
+with relative links. Internal <code>&lt;a&gt;</code> and
+<code>&lt;img&gt;</code> tags will begin with <code>/</code>. This makes
+it easier to navigate through the site when serving it locally. Building
+with the production target <code>stasis build --target=prod</code> will
+prepend the site’s baseurl defined in <code>stasis_config.py</code> to
+all links, making them absolute instead of relative. This is likely what
+you will want to do before deployment to ensure that all of your links
+point to their respective canonical pages.</p>
+<p>To build the site with drafts enabled, run:</p>
+<pre><code>stasis build --drafts</code></pre>
+<h3 id="clean">clean</h3>
+<p>At any point if you want to do a fresh rebuild, run
+<code>stasis clean</code>. This will delete everything in
+<code>_pub</code> as well as the cached posts in
+<code>post_store.db</code>.</p>
+<h3 id="serve">serve</h3>
+<p>Start a very simple web server to preview your site. Unlike in
+Jekyll, there is not an option to serve the site with or without drafts.
+The server will simply show you whatever has been built in the
+<code>_pub</code> directory.</p>
+<h3 id="deploy">deploy</h3>
+<p>Before trying to deploy, change the <code>AWS_PROFILE</code> and
+<code>S3_BUCKET</code> config options. I recommend creating a new
+profile that has S3 Read/Write permission as well as permission to
+invalidate your Cloudfront distribution. Add this profile to your
+<code>~/.aws/credentials</code>.</p>
+<p>The first time you try to deploy, please do so with the
+<code>--dry-run</code> argument to make sure the the results are what
+you expect. Dry run will connect to your S3 bucket, compare local and
+remote files, and print an output containing three sections:</p>
+<ol type="1">
+<li>New files to upload to S3</li>
+<li>Modified files to upload to S3</li>
+<li>Old files to delete from S3</li>
+</ol>
+<p>Examine the list before running without the dry-run option. In
+<code>stasis_config.py</code>, there are two pattern lists that can help
+control what is and is not deployed: <code>IGNORE_ON_SERVER</code>
+specifies patterns that will not be added, modified, or deleted. Use
+this for any legacy content that you want to manage manually.
+<code>EXCLUDE_FROM_UPLOAD</code> specifies patterns that will not be
+uploaded to S3 from your local filesystem.</p>
+<p>By default, stasis will compress most text files before uploading.
+This can be toggled with the <code>S3_USE_GZIP</code> config option. If
+True, for all files that meet the gzip criteria, a copy will be created
+with an extension of “.upload”. This is simply a gzipped copy of the
+original file and is only used during the deployment process. However,
+you must keep the pattern <code>"*.upload"</code> in
+<code>EXCLUDE_FROM_UPLOAD</code> to prevent these files from also being
+uploaded.</p>
+<p>When ready to deploy, pass your cloudfront distribution ID as an
+environment variable:</p>
+<pre><code>CLOUDFRONT_ID=EXXXXXXXXXXXXX stasis deploy</code></pre>
+<p>After deploying to S3, this will start a root-level wild-card
+invalidation <code>'/*'</code>. If you do not want stasis to do the
+invalidation for you, or if you are not using Cloudfront at all, simply
+run:</p>
+<pre><code>stasis deploy</code></pre>
+<p>This will deploy to S3 but will not attempt a Cloudfront
+invalidation.</p>
+
+</div>
+
+    </article>
+    <nav class="site-nav"><div id="links">
+  <h2>Links</h2>
+  <ul>
+      <li><a href="https://example.com/">Home</a></li>
+      <li><a href="https://example.com/about/">About</a></li>
+      <li><a href="https://example.comhttps://en.wikipedia.org/wiki/Main_Page">Wikipedia</a></li>
+      <li><a href="https://example.com/feed.xml">RSS Feed</a></li>
+      <li><a href="https://example.com/readme/">README</a></li>
+  </ul>
+</div>
+
+<div id="topic_list">
+  <h2>Topics</h2>
+  <ul>
+      <li><a href="https://example.com/topics/stasis/">Stasis (1)</a></li>
+      <li><a href="https://example.com/topics/pandoc/">Pandoc (1)</a></li>
+      <li><a href="https://example.com/topics/markdown/">Markdown (1)</a></li>
+  </ul>
+</div>
+
+<div id="recent_entries">
+  <h2>Recent Entries</h2>
+  <ul>
+      <li><a href="https://example.com/2020/12/28/pandoc-markdown-examples/">Pandoc Markdown examples</a></li>
+      <li><a href="https://example.com/2020/12/26/first-post/">Sample post</a></li>
+  </ul>
+</div>
+</nav>
+    <footer class="site-footer"><h1>
+  <a class="site-title" href="https://example.com/">- _ -</a>
+</h1>
+<p class="site-description">
+  Los footer
+</p>
+</footer>
+  </div>
+</body>
+</html>

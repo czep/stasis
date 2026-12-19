@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Stasis</title>
+    <description>A simple static site generator with deployment to S3/Cloudfront</description>
+    <link>https://example.com/</link>
+    <atom:link href="https://example.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <pubDate>Mon, 28 Dec 2020 00:00:00 +0000</pubDate>
+    <lastBuildDate>Mon, 28 Dec 2020 00:00:00 +0000</lastBuildDate>
+    <generator>Stasis</generator>
+      <item>
+        <title>Pandoc Markdown examples</title>
+        <description>&lt;p&gt;A quick cheatsheet of Markdown examples, using the &lt;a
+href=&#34;https://pandoc.org/MANUAL.html#pandocs-markdown&#34;&gt;Markdown
+processing&lt;/a&gt;.&lt;/p&gt;
+</description>
+        <pubDate>Mon, 28 Dec 2020 00:00:00 +0000</pubDate>
+        <link>https://example.com/2020/12/28/pandoc-markdown-examples/</link>
+        <guid isPermaLink="true">https://example.com/2020/12/28/pandoc-markdown-examples/</guid>
+      </item>
+      <item>
+        <title>Sample post</title>
+        <description>&lt;p&gt;This is a sample post for &lt;a href=&#34;&#34;&gt;Stasis&lt;/a&gt;, a static site
+generator. Here is the excerpt.&lt;/p&gt;
+</description>
+        <pubDate>Sat, 26 Dec 2020 00:00:00 +0000</pubDate>
+        <link>https://example.com/2020/12/26/first-post/</link>
+        <guid isPermaLink="true">https://example.com/2020/12/26/first-post/</guid>
+      </item>
+  </channel>
+</rss>
