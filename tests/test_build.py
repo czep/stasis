@@ -109,3 +109,55 @@ def test_clean_removes_output_and_caches(bootstrap_site):
     assert list((bootstrap_site / "_pub").iterdir()) == []
     assert not (bootstrap_site / ".stasis").exists()
     assert not (bootstrap_site / "post_store.db").exists()
+
+
+@pytest.mark.parametrize("cache_dir", ["posts", "templates", "_pub", "_pub/cache", ".", ".."])
+def test_clean_refuses_unsafe_cache_dir(bootstrap_site, cache_dir):
+    cfg = bootstrap_site / "stasis_config.py"
+    cfg.write_text(cfg.read_text() + f"\nCACHE_DIR = {cache_dir!r}\n")
+    posts_before = sorted((bootstrap_site / "posts").iterdir())
+    assert run(["clean"]) == 1
+    assert sorted((bootstrap_site / "posts").iterdir()) == posts_before
+
+
+def test_clean_only_deletes_its_own_cache_files(bootstrap_site, tmp_path):
+    shared = tmp_path / "shared-cache"  # outside the site: allowed, but never emptied
+    shared.mkdir()
+    (shared / "cache.sqlite").write_text("cache")
+    (shared / "unrelated.txt").write_text("keep me")
+    cfg = bootstrap_site / "stasis_config.py"
+    cfg.write_text(cfg.read_text() + f"\nCACHE_DIR = {str(shared)!r}\n")
+    assert run(["clean"]) == 0
+    assert not (shared / "cache.sqlite").exists()
+    assert (shared / "unrelated.txt").read_text() == "keep me"
+
+
+@pytest.mark.parametrize(
+    "post_store",
+    [
+        "stasis_config.py",
+        "posts",
+        "posts/2020-12-26-first-post.md",
+        "templates/base.html",
+        "_pub/x.db",
+        ".",
+        "..",
+        "",
+        "subdir",
+    ],
+)
+def test_clean_refuses_unsafe_post_store(bootstrap_site, post_store):
+    (bootstrap_site / "subdir").mkdir()  # an existing directory is never a POST_STORE file
+    cfg = bootstrap_site / "stasis_config.py"
+    cfg.write_text(cfg.read_text() + f"\nPOST_STORE = {post_store!r}\n")
+    before = sorted(p.relative_to(bootstrap_site) for p in bootstrap_site.rglob("*"))
+    assert run(["clean"]) == 1
+    assert sorted(p.relative_to(bootstrap_site) for p in bootstrap_site.rglob("*")) == before
+
+
+def test_clean_removes_legacy_post_store_variants(bootstrap_site):
+    for name in ("post_store.db", "post_store.db.dat", "post_store.db.dir", "post_store.db.bak"):
+        (bootstrap_site / name).write_text("legacy")
+    (bootstrap_site / "post_store.db.notes").write_text("keep")  # not a dbm suffix
+    assert run(["clean"]) == 0
+    assert sorted(p.name for p in bootstrap_site.glob("post_store*")) == ["post_store.db.notes"]

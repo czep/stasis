@@ -9,7 +9,15 @@ from pathlib import Path
 from . import __version__
 from .cache import Cache
 from .config import Config
-from .output import WriteStats, check_output_dir, static_files, write_manifest, write_outputs
+from .output import (
+    CACHE_FILE,
+    WriteStats,
+    check_cache_dir,
+    check_output_dir,
+    static_files,
+    write_manifest,
+    write_outputs,
+)
 from .pandoc import Pandoc, convert_documents
 from .render import make_env, render_site
 from .site import DEV, Site, load_site
@@ -29,11 +37,12 @@ def build_site(
     start = time.perf_counter()
     out_dir = out_dir or conf.dir("DIR_PUBLISH")
     check_output_dir(out_dir, conf)
+    check_cache_dir(conf)
 
     site = load_site(conf, target=target, drafts=drafts, out_dir=out_dir)
 
     pandoc = Pandoc(conf["PANDOC_ARGS"], link_prefix=site.base_url)
-    with Cache(conf.dir("CACHE_DIR") / "cache.sqlite") as cache:
+    with Cache(conf.dir("CACHE_DIR") / CACHE_FILE) as cache:
         runs = convert_documents(site.documents, pandoc, cache)
 
     env = make_env(conf.dir("DIR_TEMPLATES"))

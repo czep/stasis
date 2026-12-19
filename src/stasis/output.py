@@ -18,6 +18,8 @@ from pathlib import Path
 from .config import Config, StasisError
 
 MANIFEST_NAME = ".stasis-build.json"
+CACHE_FILE = "cache.sqlite"
+SOURCE_DIRS = ("DIR_POSTS", "DIR_PAGES", "DIR_DRAFTS", "DIR_STATIC", "DIR_TEMPLATES")
 
 
 @dataclass
@@ -27,18 +29,63 @@ class WriteStats:
     pruned: list[Path] = field(default_factory=list)
 
 
+def _overlaps(a: Path, b: Path) -> bool:
+    """True if resolved paths ``a`` and ``b`` are the same or one contains the other."""
+    return a == b or a in b.parents or b in a.parents
+
+
+def _check_dir(path: Path, conf: Config, label: str, keys: tuple[str, ...]) -> None:
+    resolved = path.resolve()
+    root = conf.root.resolve()
+    if resolved == root or resolved in root.parents:
+        raise StasisError(
+            f"{label} {resolved} must not be the site root {root} or one of its parents"
+        )
+    for key in keys:
+        other = conf.dir(key).resolve()
+        if _overlaps(resolved, other):
+            raise StasisError(f"{label} {resolved} overlaps {key} ({other})")
+
+
 def check_output_dir(out_dir: Path, conf: Config) -> None:
     """Refuse to write into (or prune) a directory that holds site sources."""
-    out = out_dir.resolve()
-    root = conf.root.resolve()
-    if out == root or out in root.parents:
-        raise StasisError(
-            f"Publish directory {out} must not be the site root {root} or one of its parents"
-        )
-    for key in ("DIR_POSTS", "DIR_PAGES", "DIR_DRAFTS", "DIR_STATIC", "DIR_TEMPLATES"):
-        src = conf.dir(key).resolve()
-        if out == src or out in src.parents or src in out.parents:
-            raise StasisError(f"Publish directory {out} overlaps {key} ({src})")
+    _check_dir(out_dir, conf, "Publish directory", SOURCE_DIRS)
+
+
+def check_cache_dir(conf: Config) -> None:
+    """Refuse a CACHE_DIR that overlaps the site sources or the publish directory.
+
+    Inside the publish directory the cache would be pruned and deployed; overlapping a
+    source directory would mix it with content.
+    """
+    _check_dir(conf.dir("CACHE_DIR"), conf, "Cache directory", (*SOURCE_DIRS, "DIR_PUBLISH"))
+
+
+# shelve/dbm backends add different suffixes to the 0.1.x POST_STORE file
+POST_STORE_SUFFIXES = ("", ".db", ".dat", ".dir", ".bak")
+
+
+def post_store_files(conf: Config) -> list[Path]:
+    """The legacy 0.1.x POST_STORE files that ``clean`` may delete, after safety checks.
+
+    Each candidate must not be the site root (or a parent), lie inside or equal a source
+    directory or the publish directory, be the config file, or be an existing directory.
+    """
+    store = conf.dir("POST_STORE")
+    if not store.name:
+        raise StasisError(f"POST_STORE {conf['POST_STORE']!r} must name a file")
+    config_file = conf.path.resolve() if conf.path else None
+    files = []
+    for suffix in POST_STORE_SUFFIXES:
+        candidate = store.with_name(store.name + suffix)
+        _check_dir(candidate, conf, "POST_STORE file", (*SOURCE_DIRS, "DIR_PUBLISH"))
+        resolved = candidate.resolve()
+        if resolved == config_file:
+            raise StasisError(f"POST_STORE file {resolved} is the site's config file")
+        if candidate.is_dir():
+            raise StasisError(f"POST_STORE file {resolved} is a directory")
+        files.append(candidate)
+    return files
 
 
 def write_if_changed(path: Path, data: str | bytes) -> bool:
@@ -63,11 +110,15 @@ def static_files(static_dir: Path, out_dir: Path) -> dict[Path, Path]:
 
 
 def copy_if_changed(src: Path, dest: Path) -> bool:
-    """Copy (with mtime) unless ``dest`` already has the same size and mtime."""
+    """Copy (with mtime) unless ``dest`` already has the same size and exact mtime.
+
+    copy2 preserves the nanosecond mtime, so an unchanged file matches exactly. On a
+    filesystem with coarser timestamps the worst case is a redundant copy, never a skipped one.
+    """
     s = src.stat()
     try:
         d = dest.stat()
-        if d.st_size == s.st_size and int(d.st_mtime) == int(s.st_mtime):
+        if d.st_size == s.st_size and d.st_mtime_ns == s.st_mtime_ns:
             return False
     except FileNotFoundError:
         dest.parent.mkdir(parents=True, exist_ok=True)

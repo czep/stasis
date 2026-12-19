@@ -96,11 +96,14 @@ class S3:
             self.cloudfront_id = os.environ["CLOUDFRONT_ID"]
 
     def deploy(self):
+        # Checked before connecting to AWS: an empty local site would mark every
+        # unprotected object in the bucket for deletion.
+        local_files = self.get_local_files_checked()
+
         print(f"Deploying site to S3 bucket: {self.s3_bucket}")
         session = boto3.session.Session(profile_name=self.aws_profile)
         client = session.client("s3")
 
-        local_files = self.get_local_files()
         remote_files = self.get_remote_files(client)
         newfiles = self.get_new_files(local_files, remote_files)
         updated = self.get_updated_files(local_files, remote_files)
@@ -126,6 +129,22 @@ class S3:
             self.invalidate_cloudfront(session)
         if delete_error is not None:
             raise delete_error
+
+    def get_local_files_checked(self):
+        """Local files, refusing a missing or empty publish directory."""
+        if not self.local_dir.is_dir():
+            raise StasisError(
+                f"Publish directory {self.local_dir} does not exist. "
+                "Run `stasis build --target=prod` before deploying."
+            )
+        local_files = self.get_local_files()
+        uploadable = [f for f in local_files if not pattern_match(f, self.exclude_from_upload)]
+        if not uploadable:
+            raise StasisError(
+                f"Publish directory {self.local_dir} has no files to upload, so deploying "
+                "would delete your site from S3. Run `stasis build --target=prod` first."
+            )
+        return local_files
 
     def get_local_files(self):
         paths = pathlib.Path(self.local_dir).glob("**/*")

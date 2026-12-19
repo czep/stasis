@@ -63,3 +63,20 @@ def test_local_files_skip_build_manifest(make_conf, tmp_path):
     (pub / ".stasis-build.json").write_text("{}")
     s3 = S3(argparse.Namespace(dry_run=True), make_conf(S3_BUCKET="bucket"))
     assert list(s3.get_local_files()) == ["index.html"]
+
+
+def test_deploy_refuses_missing_publish_dir(make_conf):
+    s3 = S3(argparse.Namespace(dry_run=False), make_conf(S3_BUCKET="bucket"))
+    with pytest.raises(StasisError, match="does not exist"):
+        s3.deploy()  # raises before any AWS connection is made
+
+
+@pytest.mark.parametrize("files", [[], [".DS_Store"], [".stasis-build.json"], ["a.html.upload"]])
+def test_deploy_refuses_publish_dir_with_nothing_to_upload(make_conf, tmp_path, files):
+    pub = tmp_path / "_pub"
+    pub.mkdir()
+    for name in files:
+        (pub / name).write_text("x")
+    s3 = S3(argparse.Namespace(dry_run=False), make_conf(S3_BUCKET="bucket"))
+    with pytest.raises(StasisError, match="no files to upload"):
+        s3.deploy()

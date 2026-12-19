@@ -38,3 +38,21 @@ def test_output_dir_may_not_overlap_sources(make_conf, tmp_path, dir_publish):
 def test_output_dir_ok(make_conf):
     conf = make_conf()
     check_output_dir(conf.dir("DIR_PUBLISH"), conf)
+
+
+def test_copy_detects_same_size_edit_within_one_second(tmp_path):
+    import os
+
+    from stasis.output import copy_if_changed
+
+    src, dest = tmp_path / "a.css", tmp_path / "out" / "a.css"
+    src.write_text("aaaa")
+    base = 1_700_000_000 * 10**9
+    os.utime(src, ns=(base, base))
+    assert copy_if_changed(src, dest) is True
+    assert copy_if_changed(src, dest) is False  # unchanged: skipped
+
+    src.write_text("bbbb")  # same size, same whole second
+    os.utime(src, ns=(base + 500_000_000, base + 500_000_000))
+    assert copy_if_changed(src, dest) is True
+    assert dest.read_text() == "bbbb"

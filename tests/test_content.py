@@ -96,3 +96,29 @@ def test_page_requires_path(tmp_path, make_conf):
 def test_layout_defaults_to_kind(tmp_path, make_conf):
     path = write(tmp_path / "pages" / "a.md", "---\ntitle: A\npath: /a/\n---\nx\n")
     assert load_document(path, PAGE, make_conf(), tmp_path / "_pub").layout == "page"
+
+
+def test_output_path_rejects_symlink_escape(tmp_path):
+    out = tmp_path / "_pub"
+    out.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (out / "link").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(StasisError, match="outside the publish directory"):
+        output_path_for("/link/x.html", out)
+
+
+def test_output_path_checks_resolved_location(tmp_path, monkeypatch):
+    # Simulate host path rules that see more than the POSIX check does (as Windows
+    # does with "\\" and drive letters): the resolved path must stay under out_dir.
+    out = tmp_path / "_pub"
+    real_resolve = Path.resolve
+
+    def fake_resolve(self, strict=False):
+        if self.name.endswith("escape.html"):
+            return tmp_path / "escape.html"
+        return real_resolve(self, strict=strict)
+
+    monkeypatch.setattr(Path, "resolve", fake_resolve)
+    with pytest.raises(StasisError, match="outside the publish directory"):
+        output_path_for("/..\\escape.html", out)

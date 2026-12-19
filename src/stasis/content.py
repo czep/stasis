@@ -106,9 +106,16 @@ def output_path_for(url: str, out_dir: Path) -> Path:
     if path == "" or path.endswith("/"):
         path += "index.html"
     rel = PurePosixPath(path)
+    error = StasisError(f"URL {url!r} would write outside the publish directory")
     if rel.is_absolute() or ".." in rel.parts:
-        raise StasisError(f"URL {url!r} would write outside the publish directory")
-    return out_dir.joinpath(*rel.parts)
+        raise error
+    candidate = out_dir.joinpath(*rel.parts)
+    # Host path rules can differ from the POSIX check above (on Windows, "\\" is a
+    # separator and "D:" changes drive), and symlinks can point anywhere, so check the
+    # real location too.
+    if not candidate.resolve().is_relative_to(out_dir.resolve()):
+        raise error
+    return candidate
 
 
 def load_document(
